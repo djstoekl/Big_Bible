@@ -131,7 +131,7 @@ viewer shows.</li>
 <p>This viewer: {stats}.</p>
 
 <h3>Credits</h3>
-<p>Daniel St&ouml;kl (<a href="https://www.ephe.psl.eu/" target="_blank" rel="noopener">EPHE&nbsp;&ndash;&nbsp;PSL</a>, <a href="https://archeo.ens.fr/" target="_blank" rel="noopener">AOrOc UMR&nbsp;8546</a>), ERC Synergy project
+<p>Daniel St&ouml;kl and Luigi Bambaci (<a href="https://www.ephe.psl.eu/" target="_blank" rel="noopener">EPHE&nbsp;&ndash;&nbsp;PSL</a>, <a href="https://archeo.ens.fr/" target="_blank" rel="noopener">AOrOc UMR&nbsp;8546</a>), ERC Synergy project
 <a href="https://www.midrash.eu/" target="_blank" rel="noopener"><b>MiDRASH</b></a> (Migrations of Textual and Scribal Traditions via Large-Scale Computational Analysis of Medieval
 Manuscripts in Hebrew Script).</p>
 

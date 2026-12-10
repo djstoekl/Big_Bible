@@ -25,6 +25,13 @@ Masora in Cairo in 1008/1009 CE.
 - [Masoretica](https://www.masoretica.org/) by Idan Dershowitz: verse-by-verse lookup and comparison of the
   Leningrad Codex with hundreds of other biblical manuscripts
 
+## Try it
+
+[Sample viewer](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/) (Genesis 1, Exodus 15,
+Deuteronomy 32, Psalms 23, Song of Songs 1, Esther 9) and the
+[word-border calibration tool](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/calibration.html).
+See [sample/](sample/).
+
 ## Sources
 
 - **Text:** [Unicode/XML Leningrad Codex (UXLC)](https://tanach.us/) by Christopher V. Kimball, derived

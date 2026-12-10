@@ -7,3 +7,7 @@
 *.tif
 *.tiff
 __pycache__/
+
+# published sample viewer
+!Codex_Leningradensis/sample/*.html
+!Codex_Leningradensis/sample/jpgs_small/*.jpg

@@ -1,0 +1,9 @@
+*.zip
+*.tsv
+*.html
+*.json
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+__pycache__/

@@ -11,3 +11,4 @@ __pycache__/
 # published sample viewer
 !Codex_Leningradensis/sample/*.html
 !Codex_Leningradensis/sample/jpgs_small/*.jpg
+!Compare_witnesses/compare_template.html

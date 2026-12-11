@@ -74,7 +74,7 @@ In the page:
 
 ## Credits
 
-Daniel Stökl, [EPHE – PSL](https://www.ephe.psl.eu/), [AOrOc UMR 8546](https://archeo.ens.fr/), [MiDRASH](https://www.midrash.eu/).
+Daniel Stökl and Luigi Bambaci, [EPHE – PSL](https://www.ephe.psl.eu/), [AOrOc UMR 8546](https://archeo.ens.fr/), [MiDRASH](https://www.midrash.eu/).
 
 ---
 

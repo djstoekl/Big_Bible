@@ -12,3 +12,5 @@ __pycache__/
 !Codex_Leningradensis/sample/*.html
 !Codex_Leningradensis/sample/jpgs_small/*.jpg
 !Compare_witnesses/compare_template.html
+!Compare_witnesses/app/index.html
+!Compare_witnesses/app/L_pages/*.jpg

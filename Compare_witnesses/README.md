@@ -12,6 +12,10 @@ For each verse, the words of every witness are shown side by side from right to 
 words in the same column. Each word appears as a transcription, as a cut-out from the manuscript page, or both.
 Hovering over a cut-out shows it in its line; clicking it opens the page.
 
+**Live: <https://djstoekl.github.io/Big_Bible/Compare_witnesses/app/>**
+(open a verse directly, e.g. [#Exod.20.17](https://djstoekl.github.io/Big_Bible/Compare_witnesses/app/#Exod.20.17)).
+The Chester Beatty images come from the library's server and can take about 10 s per page to appear.
+
 First version: the **Leningrad Codex** (Masoretic Text) and **MS Chester Beatty 751** (Samaritan Pentateuch),
 Genesis–Deuteronomy.
 
@@ -40,7 +44,7 @@ See also [Masoretica](https://www.masoretica.org/) by Idan Dershowitz.
   - Exod 30:1–10 stands after Exod 26:35;
   - Deut 34:2–3 is within 34:1.
 
-Pentateuch totals, Leningrad against Chester Beatty 751 (version 1.1):
+Pentateuch totals, Leningrad against Chester Beatty 751 (version 1.2):
 
 | Columns | Count |
 |---|---|
@@ -63,14 +67,27 @@ python compare_build.py --leningrad leningrad_words.tsv --leningrad-images L/jpg
 - `--cb-viewer`: the Chester Beatty 751 viewer page. Its embedded line and word data and the edition text are read from it.
 - `--img-L` / `--img-CB`: where the browser finds the page images. Give a path relative to the HTML, or a URL.
 
-The generated page holds the texts (Samaritan text under CC BY-NC 4.0) but not the images.
-It is not part of this repository.
+For the web edition in `app/`:
+- `--cb-iiif viewer.cbl.ie.json` takes the Chester Beatty page images from the library's IIIF server, one
+  request per page, 1,400 px wide.
+- `--L-web app/L_pages 1100 --img-L L_pages/` writes reduced copies of the Leningrad pages next to the page.
 
 In the page:
 - choose a book, chapter and verse;
 - ← next verse, → previous verse, n next verse with a variant;
 - "whole chapter" shows all verses of the chapter;
 - the remaining options switch text, images, consonants only and witnesses on or off, and set the image height.
+
+## Licence
+
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](../LICENSE)): code, texts, alignments and data
+in this repository. The Samaritan text comes from the Samaritanus project's Text-Fabric dataset
+([DT-UCPH/sp](https://github.com/DT-UCPH/sp)), itself under CC BY-NC 4.0.
+The manuscript images belong to their holders:
+- Leningrad Codex: photographs by InscriptiFact / West Semitic Research, from the
+  [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images);
+- Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
+  from the library's IIIF server.
 
 ## Credits
 

@@ -4,7 +4,9 @@ compare_build.py - token-level comparison of biblical manuscripts and traditions
 Builds one HTML page: for each verse, the words of every witness side by side from right to left,
 parallel words in the same column, as transcription and/or as cut-out from the manuscript image.
 
-Version 1.1 (2026-12-12)
+Version 1.2 (2026-12-12)
+  1.2  web edition: --cb-iiif MANIFEST (Chester Beatty cut-outs requested from the library's IIIF server)
+       and --L-web DIR WIDTH (reduced copies of the Leningrad pages written to DIR, linked as --img-L)
   1.1  GAP 0.45 -> 0.55 (two different words in one slot form one "different" column, not a minus and a
        plus); no 2:1 joins across a Masoretic verse boundary; joins only if similarity >= 0.8
   1.0  first version: Leningrad Codex (UXLC, MT) and MS Chester Beatty 751 (Samaritan Pentateuch)
@@ -33,7 +35,7 @@ Usage
   --img-L / --img-CB  where the page browsers finds the page images (prefix + file name), relative to
                       the HTML or a file:/// or https:// URL
 """
-__version__ = "1.1"
+__version__ = "1.2"
 
 import argparse, base64, csv, io, json, re, sys
 from collections import defaultdict
@@ -139,7 +141,7 @@ def load_leningrad(path, books, img_sizes):
     return {r: [t for _, t in sorted(v, key=lambda x: x[0])] for r, v in verses.items()}, plist
 
 
-def load_cb(path, books):
+def load_cb(path, books, iiif=None):
     s = Path(path).read_text(encoding="utf-8")
     def blk(i):
         a = s.index(f'id="{i}"'); a = s.index(">", a) + 1
@@ -159,6 +161,9 @@ def load_cb(path, books):
     for p, i in pages.items():
         d = M["pages"][str(p)]
         plist[i] = [f"Heb_751_Page_{p:03d}_Image_0001.jpg", d["w"], d["h"]]
+        if iiif:  # PDF page p = IIIF canvas p: [image service, local w, local h, IIIF w, IIIF h, page]
+            c = iiif[p - 1]
+            plist[i] = [c["images"][0]["resource"]["service"]["@id"], d["w"], d["h"], c["width"], c["height"], p]
     verses = {}
     for vi, (ref, text) in enumerate(V):
         if ref.split(".")[0] not in books:
@@ -187,6 +192,10 @@ def main():
     ap.add_argument("--cb-viewer", required=True); ap.add_argument("-o", required=True)
     ap.add_argument("--img-L", default="../L/jpgs_small/")
     ap.add_argument("--img-CB", default="file:///F:/MiDRASH/experiment_Samaritan/Chester_Beatty/")
+    ap.add_argument("--cb-iiif", help="IIIF sequence/manifest JSON of Chester Beatty 751 (canvas n = PDF page n): "
+                                      "cut-outs are then requested from the library's image server")
+    ap.add_argument("--L-web", nargs=2, metavar=("DIR", "WIDTH"),
+                    help="write reduced copies (WIDTH px wide) of the Leningrad pages used to DIR (new files only)")
     here = Path(__file__).resolve().parent
     ap.add_argument("--logos", type=Path, default=next((d for d in (here / "logos", here.parent / "Codex_Leningradensis" / "logos")
                                                          if d.is_dir()), here / "logos"))
@@ -196,7 +205,19 @@ def main():
         sys.exit(f"{a.o} exists - choose a new name (earlier outputs are kept)")
     sizes = lambda img: Image.open(a.leningrad_images / img).size
     L, Lp = load_leningrad(a.leningrad, set(a.books), sizes)
-    S, Sp = load_cb(a.cb_viewer, set(a.books))
+    iiif = None
+    if a.cb_iiif:
+        d = json.loads(Path(a.cb_iiif).read_text(encoding="utf-8"))
+        iiif = d["canvases"] if "canvases" in d else d["sequences"][0]["canvases"]
+    S, Sp = load_cb(a.cb_viewer, set(a.books), iiif)
+    if a.L_web:
+        out, width = Path(a.L_web[0]), int(a.L_web[1]); out.mkdir(parents=True, exist_ok=True); n = 0
+        for f, w, h in Lp:
+            q = out / f
+            if not q.exists():
+                im = Image.open(a.leningrad_images / f).convert("RGB")
+                im.resize((width, round(h * width / w)), Image.LANCZOS).save(q, "JPEG", quality=72, optimize=True, progressive=True); n += 1
+        print(f"Leningrad web pages: {n} written to {out} ({len(Lp)} used)")
     print(f"Leningrad: {len(L)} verses, {sum(map(len, L.values()))} words; CB 751: {len(S)} verses, {sum(map(len, S.values()))} words")
 
     order = [r for r in L]  # TSV order = Leningrad order = canonical
@@ -252,7 +273,7 @@ def main():
          "wit": [{"id": "L", "name": "Leningrad Codex", "desc": "St Petersburg, National Library of Russia, Firkovich Evr. I B 19a · Masoretic Text (UXLC)",
                   "img": a.img_L, "pages": Lp},
                  {"id": "CB", "name": "Chester Beatty 751", "desc": "Dublin, Chester Beatty Library, Heb 751 · Samaritan Pentateuch (Samaritanus)",
-                  "img": a.img_CB, "pages": Sp}],
+                  "img": "" if iiif else a.img_CB, "iiif": bool(iiif), "pages": Sp}],
          "units": [units[r] for r in order], "logos": logos, "disc": disc}
     html = Path(__file__).with_name("compare_template.html").read_text(encoding="utf-8")
     js = json.dumps(D, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

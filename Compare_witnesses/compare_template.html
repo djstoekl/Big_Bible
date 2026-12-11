@@ -81,7 +81,8 @@ const save=()=>{ try{ localStorage.setItem("cmpView",JSON.stringify({chapter:ST.
 const MARKS=/[֑-ׇֽֿׁׂׅׄ]/g;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const refTxt=r=>{const [b,c,v]=r.split(".");return `${D.books[b]||b} ${c}:${v}`;};
-const imgUrl=(k,pg)=>W[k].img+W[k].pages[pg][0];
+const imgUrl=(k,pg)=>W[k].iiif?W[k].pages[pg][0]+"/full/1400,/0/default.jpg":W[k].img+W[k].pages[pg][0];
+const bigUrl=(k,pg)=>W[k].iiif?W[k].pages[pg][0]+"/full/!2400,2400/0/default.jpg":imgUrl(k,pg);
 
 /* ---------- logos & about ---------- */
 $("#logos").innerHTML=D.logos.map(([u,alt,l])=>`<a href="${l}" target="_blank" rel="noopener"><img src="${u}" alt="${esc(alt)}" title="${esc(alt)}"></a>`).join("");
@@ -114,6 +115,9 @@ Colours: <span style="background:var(--orth)">&nbsp;same word, different spellin
 Where the Samaritan Pentateuch has a passage at another place (Exod 30:1–10 after Exod 26:35; Deut 34:2–3 within 34:1), its words
 are shown with the Masoretic verse and labelled with their Samaritan reference.</p>
 <p>Keys: ← next verse, → previous verse, n next verse with a variant.</p>
+<h3>Licence</h3><p>Texts, alignments and data of this page: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>.
+Images: Leningrad Codex, InscriptiFact / West Semitic Research via the Internet Archive; Chester Beatty 751 © Chester Beatty Library,
+loaded from the library's IIIF server.</p>
 <h3>Credits</h3><p>Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a>. Version ${D.v}.</p>
 <div class="erc">${D.logos[1]?`<img src="${D.logos[1][0]}" alt="EU / ERC">`:""}<span>${discHtml}</span></div>`;
 $("#aboutBtn").onclick=()=>$("#about").showModal();
@@ -162,10 +166,15 @@ window.addEventListener("hashchange",()=>{ const i=IDX[location.hash.slice(1)]; 
 
 /* ---------- rendering ---------- */
 const PAD=[4,3];
+/* a region (page coordinates) of witness k, page pg, shown h px high: CSS crop of the page image
+   (IIIF witnesses: the page is requested once at 1400 px and cached by the browser) */
+function regionHtml(k,pg,X,Y,BW,BH,h,attrs){
+  const P=W[k].pages[pg], s=h/BH, PW=P[1], PH=P[2];
+  return `<div class="crop" ${attrs} style="width:${Math.round(BW*s)}px;height:${h}px;background-image:url('${imgUrl(k,pg)}');background-size:${Math.round(PW*s)}px ${Math.round(PH*s)}px;background-position:${Math.round(-X*s)}px ${Math.round(-Y*s)}px"></div>`;
+}
 function cropHtml(k,box,h){
-  const [pg,x,y,w,hh]=box, [file,PW,PH]=W[k].pages[pg];
-  const X=x-PAD[0], Y=y-PAD[1], BW=w+2*PAD[0], BH=hh+2*PAD[1], s=h/BH;
-  return `<div class="crop" data-k="${k}" data-b="${box.join(",")}" style="width:${Math.round(BW*s)}px;height:${h}px;background-image:url('${imgUrl(k,pg)}');background-size:${Math.round(PW*s)}px ${Math.round(PH*s)}px;background-position:${Math.round(-X*s)}px ${Math.round(-Y*s)}px"></div>`;
+  const [pg,x,y,w,hh]=box;
+  return regionHtml(k,pg,x-PAD[0],y-PAD[1],w+2*PAD[0],hh+2*PAD[1],h,`data-k="${k}" data-b="${box.join(",")}"`);
 }
 function tokHtml(k,t){
   const txt=ST.cons?t[0].replace(MARKS,""):t[0];
@@ -188,21 +197,25 @@ function render(){
   let list=[U[ST.i]];
   if(ST.chapter){ const [b,c]=parts(U[ST.i].r); list=U.filter(u=>u.r.startsWith(`${b}.${c}.`)); }
   $("#main").innerHTML=list.map(unitHtml).join("");
+  if(ST.img) preload([U[ST.i+list.length],U[ST.i-1]]);
 }
+/* fetch the page images of the neighbouring verses in advance (slow image servers) */
+const PRE=new Set();
+function preload(us){ us.forEach(u=>{ if(!u) return; W.forEach((w,k)=>{ if(!ST.show[k]) return; u.t[k].forEach(t=>{ if(!t[1]) return; const url=imgUrl(k,t[1][0]); if(PRE.has(url)) return; PRE.add(url); const im=new Image(); im.src=url; }); }); }); }
 /* enlarged cut-out in its line context */
 const pop=$("#pop");
 document.addEventListener("mouseover",e=>{
   const c=e.target.closest(".crop[data-b]"); if(!c){ pop.style.display="none"; return; }
   const k=+c.dataset.k, [pg,x,y,w,h]=c.dataset.b.split(",").map(Number), [file,PW,PH]=W[k].pages[pg];
   const H=Math.min(220,Math.max(120,ST.h*2.6)), cx=Math.max(0,x-1.6*w), cw=Math.min(PW-cx,w*4.2), cy=Math.max(0,y-0.35*h), ch=h*1.7, s=H/ch;
-  pop.innerHTML=`<div style="position:relative"><div class="crop" style="width:${Math.round(cw*s)}px;height:${H}px;background-image:url('${imgUrl(k,pg)}');background-size:${Math.round(PW*s)}px ${Math.round(PH*s)}px;background-position:${Math.round(-cx*s)}px ${Math.round(-cy*s)}px"></div>
-<div class="box" style="left:${(x-cx)*s}px;top:${(y-cy)*s}px;width:${w*s}px;height:${h*s}px"></div></div><div style="font-size:11px;color:#667085;padding:2px 4px">${esc(W[k].name)} · ${esc(file)}</div>`;
+  pop.innerHTML=`<div style="position:relative">${regionHtml(k,pg,cx,cy,cw,ch,H,"")}
+<div class="box" style="left:${(x-cx)*s}px;top:${(y-cy)*s}px;width:${w*s}px;height:${h*s}px"></div></div><div style="font-size:11px;color:#667085;padding:2px 4px">${esc(W[k].name)} · ${esc(W[k].iiif?"page "+W[k].pages[pg][5]:file)}</div>`;
   pop.style.display="block";
   const r=c.getBoundingClientRect(), pw=cw*s+10;
   pop.style.left=Math.max(4,Math.min(innerWidth-pw-4,r.left+r.width/2-pw/2))+"px";
   pop.style.top=(r.top>H+40?r.top-H-34:r.bottom+8)+"px";
 });
-document.addEventListener("click",e=>{ const c=e.target.closest(".crop[data-b]"); if(!c) return; const k=+c.dataset.k, pg=+c.dataset.b.split(",")[0]; window.open(imgUrl(k,pg),"_blank"); });
+document.addEventListener("click",e=>{ const c=e.target.closest(".crop[data-b]"); if(!c) return; const k=+c.dataset.k, pg=+c.dataset.b.split(",")[0]; window.open(bigUrl(k,pg),"_blank"); });
 document.addEventListener("scroll",()=>pop.style.display="none",true);
 
 ST.i=IDX[location.hash.slice(1)] ?? IDX["Gen.1.1"] ?? 0;

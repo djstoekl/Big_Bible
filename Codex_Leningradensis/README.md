@@ -99,6 +99,17 @@ python uxlc_view.py leningrad_words_ink.tsv IMAGES_DIR -o leningrad_viewer.html 
 python uxlc_view_about.py leningrad_viewer.html -o leningrad_viewer_about.html
 ```
 
+## Licence
+
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](../LICENSE)): code, texts, alignments and data
+in this repository. The Samaritan text comes from the Samaritanus project's Text-Fabric dataset
+([DT-UCPH/sp](https://github.com/DT-UCPH/sp)), itself under CC BY-NC 4.0.
+The manuscript images belong to their holders:
+- Leningrad Codex: photographs by InscriptiFact / West Semitic Research, from the
+  [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images);
+- Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
+  from the library's IIIF server.
+
 ## Credits
 
 Daniel Stökl and Luigi Bambaci, [EPHE – PSL](https://www.ephe.psl.eu/), [AOrOc UMR 8546](https://archeo.ens.fr/),

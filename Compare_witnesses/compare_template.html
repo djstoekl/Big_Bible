@@ -46,12 +46,23 @@ dialog .close{float:right;font-size:20px;border:none}
 .alogos{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}.alogos img{height:48px}
 .erc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11.5px;color:#444;margin-top:16px}
 .erc img{height:34px}
+#srcField{position:relative;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:default;background:#fff}
+#srcField:hover,#srcField:focus-within{border-color:var(--hl)}
+#srcPop{display:none;position:absolute;left:0;top:100%;margin-top:4px;width:min(760px,92vw);z-index:30;background:#fff;border:1px solid #98a2b3;
+  border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;font-size:12.5px;color:#3a4152;cursor:auto}
+#srcField:hover #srcPop,#srcField:focus-within #srcPop{display:block}
+#srcPop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+#srcPop table{border-collapse:collapse;width:100%}
+#srcPop td,#srcPop th{border-top:1px solid #eef0f4;padding:5px 8px;vertical-align:top;text-align:left}
+#srcPop th{font-weight:600;color:var(--ink);white-space:nowrap}
+#foot{margin:0 14px 30px}
 </style>
 </head>
 <body>
 <header>
   <h1>Compare manuscripts word by word</h1>
   <button id="aboutBtn">About</button>
+  <span id="srcField" tabindex="0">Sources ▾<div id="srcPop"></div></span>
   <span id="logos"></span>
 </header>
 <div id="bar">
@@ -68,6 +79,7 @@ dialog .close{float:right;font-size:20px;border:none}
     different<span style="background:var(--diff)">&nbsp;</span> plus/minus<span style="background:var(--gap)">&nbsp;</span></span>
 </div>
 <main id="main"></main>
+<footer id="foot"></footer>
 <div id="pop"></div>
 <dialog id="about"><button class="close" onclick="this.closest('dialog').close()">&times;</button><div id="aboutBody"></div></dialog>
 <script>
@@ -91,20 +103,9 @@ $("#aboutBody").innerHTML=`<h2>Compare manuscripts word by word</h2>
 <p>For each verse the words of every witness are shown side by side, read from right to left; parallel words stand in the same column,
 as transcription and/or as cut-out from the manuscript page. Hover a cut-out to see it in its line; click it to open the page.</p>
 <div class="alogos">${D.logos.map(([u,alt,l])=>`<a href="${l}" target="_blank" rel="noopener"><img src="${u}" alt="${esc(alt)}"></a>`).join("")}</div>
-<h3>Witnesses</h3>
-<ul>
-<li><b>Leningrad Codex</b>, St Petersburg, National Library of Russia, Firkovich Evr. I B 19a (Cairo, 1008/09) –
-<a href="https://en.wikipedia.org/wiki/Leningrad_Codex" target="_blank">Wikipedia</a>,
+<h3>Witnesses</h3><table style="font-size:13px">${W.map(w=>`<tr><td style="vertical-align:top;padding:3px 8px 3px 0"><b>${esc(w.name)}</b></td><td style="padding:3px 0">${esc(w.desc)}<br>Text: ${w.text||""}<br>Images: ${w.images||""}</td></tr>`).join("")}</table><p>Leningrad Codex: <a href="https://en.wikipedia.org/wiki/Leningrad_Codex" target="_blank">Wikipedia</a>,
 <a href="https://www.nli.org.il/en/manuscripts/NNL_ALEPH990001516230205171/NLI" target="_blank">Ktiv</a>.
-Text: Unicode/XML Leningrad Codex (<a href="https://tanach.us/" target="_blank">UXLC</a>), Christopher V. Kimball.
-Images: InscriptiFact / West Semitic Research, via the <a href="https://archive.org/details/Leningrad_Codex_Color_Images" target="_blank">Internet Archive</a>.
-Word positions: our alignment of the eScriptorium/kraken transcription with UXLC.</li>
-<li><b>Chester Beatty 751</b>, Dublin, Chester Beatty Library, Heb 751 (Samaritan Pentateuch). Images © Chester Beatty Library.
-Text: the consonantal text of the Samaritanus project (Halle-Wittenberg, dir. Stefan Schorch), Text-Fabric dataset by
-C. C. Højgaard, M. Naaijer and S. Schorch, <a href="https://github.com/DT-UCPH/sp" target="_blank">DT-UCPH/sp</a>,
-<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>.
-Word positions: our alignment of the kraken line segmentation with that text.</li>
-</ul>
+Chester Beatty 751: <a href="https://viewer.cbl.ie/viewer/object/Heb_751/1/" target="_blank">Chester Beatty Library digital collections</a>.</p>
 <p>See also <a href="https://www.masoretica.org/" target="_blank">Masoretica</a> by Idan Dershowitz, a verse-by-verse lookup of hundreds of biblical manuscripts.</p>
 <h3>How the words are put in columns</h3>
 <p>The Leningrad Codex is the base; each other witness is aligned to it verse by verse. Words are compared by their consonants
@@ -121,6 +122,10 @@ loaded from the library's IIIF server.</p>
 <h3>Credits</h3><p>Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a>. Version ${D.v}.</p>
 <div class="erc">${D.logos[1]?`<img src="${D.logos[1][0]}" alt="EU / ERC">`:""}<span>${discHtml}</span></div>`;
 $("#aboutBtn").onclick=()=>$("#about").showModal();
+$("#srcPop").innerHTML=`<table><tr><th></th><th>Text</th><th>Images</th></tr>${W.map(w=>`<tr><th>${esc(w.name)}<br><span style="font-weight:400;color:#667085">${esc(w.desc.split(" · ")[0])}</span></th><td>${w.text||""}</td><td>${w.images||""}</td></tr>`).join("")}</table>
+<p style="margin:6px 0 0">Texts, alignments and data of this page: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>; images: rights with their holders as above.</p>`;
+$("#foot").innerHTML=`<div class="erc" style="background:#fff">${D.logos[1]?`<img src="${D.logos[1][0]}" alt="EU / ERC">`:""}<span>${discHtml}</span></div>
+<p style="font-size:12px;color:#667085;margin:6px 2px">Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a> · <a href="#" onclick="document.getElementById('about').showModal();return false">About</a> · texts and data <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a></p>`;
 
 /* ---------- controls ---------- */
 $("#wits").innerHTML=W.map((w,k)=>`<label title="${esc(w.desc)}"><input type="checkbox" data-k="${k}" ${ST.show[k]?"checked":""}> ${esc(w.name)}</label>`).join("");

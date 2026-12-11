@@ -11,6 +11,7 @@ An HTML page that compares manuscripts and textual traditions of the Hebrew Bibl
 For each verse, the words of every witness are shown side by side from right to left, with parallel
 words in the same column. Each word appears as a transcription, as a cut-out from the manuscript page, or both.
 Hovering over a cut-out shows it in its line; clicking it opens the page.
+Hovering over **Sources** in the header shows where the texts and images of each witness come from; **About** explains the method, and the ERC disclaimer is at the foot of the page.
 
 **Live: <https://djstoekl.github.io/Big_Bible/Compare_witnesses/app/>**
 (open a verse directly, e.g. [#Exod.20.17](https://djstoekl.github.io/Big_Bible/Compare_witnesses/app/#Exod.20.17)).

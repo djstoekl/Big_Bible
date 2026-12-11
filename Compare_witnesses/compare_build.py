@@ -4,7 +4,8 @@ compare_build.py - token-level comparison of biblical manuscripts and traditions
 Builds one HTML page: for each verse, the words of every witness side by side from right to left,
 parallel words in the same column, as transcription and/or as cut-out from the manuscript image.
 
-Version 1.2 (2026-12-12)
+Version 1.3 (2026-12-12)
+  1.3  sources of the texts and images of each witness (hover "Sources" in the header); ERC disclaimer at the foot
   1.2  web edition: --cb-iiif MANIFEST (Chester Beatty cut-outs requested from the library's IIIF server)
        and --L-web DIR WIDTH (reduced copies of the Leningrad pages written to DIR, linked as --img-L)
   1.1  GAP 0.45 -> 0.55 (two different words in one slot form one "different" column, not a minus and a
@@ -35,7 +36,7 @@ Usage
   --img-L / --img-CB  where the page browsers finds the page images (prefix + file name), relative to
                       the HTML or a file:/// or https:// URL
 """
-__version__ = "1.2"
+__version__ = "1.3"
 
 import argparse, base64, csv, io, json, re, sys
 from collections import defaultdict
@@ -271,9 +272,24 @@ def main():
     disc = (a.logos / "ERC_disclaimer.txt").read_text(encoding="utf-8").strip() if (a.logos / "ERC_disclaimer.txt").exists() else ""
     D = {"v": __version__, "books": dict(BOOKS),
          "wit": [{"id": "L", "name": "Leningrad Codex", "desc": "St Petersburg, National Library of Russia, Firkovich Evr. I B 19a · Masoretic Text (UXLC)",
-                  "img": a.img_L, "pages": Lp},
+                  "img": a.img_L, "pages": Lp,
+                  "text": 'Unicode/XML Leningrad Codex (<a href="https://tanach.us/" target="_blank">UXLC</a> 2.6), Christopher V. Kimball, '
+                          'derived from the Westminster Leningrad Codex; word positions: our alignment of the eScriptorium/kraken '
+                          'transcription with UXLC (<a href="https://github.com/djstoekl/Big_Bible/tree/main/Codex_Leningradensis" target="_blank">Codex_Leningradensis</a>)',
+                  "images": 'Colour photographs by InscriptiFact / West Semitic Research (Bruce and Kenneth Zuckerman, with the Ancient '
+                            'Biblical Manuscript Center), via the <a href="https://archive.org/details/Leningrad_Codex_Color_Images" '
+                            'target="_blank">Internet Archive</a>; shown here at reduced resolution'},
                  {"id": "CB", "name": "Chester Beatty 751", "desc": "Dublin, Chester Beatty Library, Heb 751 · Samaritan Pentateuch (Samaritanus)",
-                  "img": "" if iiif else a.img_CB, "iiif": bool(iiif), "pages": Sp}],
+                  "img": "" if iiif else a.img_CB, "iiif": bool(iiif), "pages": Sp,
+                  "text": 'Samaritanus project (Martin-Luther-Universität Halle-Wittenberg, dir. Stefan Schorch), consonantal text of '
+                          'MS Chester Beatty 751 (Gen 1 – Deut 32:36a) and MS Garizim 1 (Deut 32:36b – 34); Text-Fabric dataset by '
+                          'C. C. Højgaard, M. Naaijer and S. Schorch, <a href="https://github.com/DT-UCPH/sp" target="_blank">DT-UCPH/sp</a>, '
+                          '<a href="https://doi.org/10.5281/zenodo.7734632" target="_blank">doi:10.5281/zenodo.7734632</a>, '
+                          '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>; cf. S. Schorch (ed.), '
+                          '<i>The Samaritan Pentateuch: A Critical Editio Maior</i>, Berlin: de Gruyter 2018–; word positions: our alignment '
+                          'of the kraken line segmentation with that text',
+                  "images": '© Chester Beatty Library, Dublin, MS Heb 751, from the library’s '
+                            '<a href="https://viewer.cbl.ie/viewer/object/Heb_751/1/" target="_blank">digital collections</a> (IIIF server)'}],
          "units": [units[r] for r in order], "logos": logos, "disc": disc}
     html = Path(__file__).with_name("compare_template.html").read_text(encoding="utf-8")
     js = json.dumps(D, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -48,10 +48,10 @@ dialog .close{float:right;font-size:20px;border:none}
 .erc img{height:34px}
 #srcField{position:relative;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:default;background:#fff}
 #srcField:hover,#srcField:focus-within{border-color:var(--hl)}
-#srcPop{display:none;position:absolute;left:0;top:100%;margin-top:4px;width:min(760px,92vw);z-index:30;background:#fff;border:1px solid #98a2b3;
+#srcPop{display:none;position:fixed;left:50%;transform:translateX(-50%);top:46px;width:min(760px,94vw);max-height:80vh;overflow:auto;z-index:30;background:#fff;border:1px solid #98a2b3;
   border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;font-size:12.5px;color:#3a4152;cursor:auto}
 #srcField:hover #srcPop,#srcField:focus-within #srcPop{display:block}
-#srcPop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+#srcPop::before{content:"";position:fixed;left:0;right:0;top:-10px;height:10px}
 #srcPop table{border-collapse:collapse;width:100%}
 #srcPop td,#srcPop th{border-top:1px solid #eef0f4;padding:5px 8px;vertical-align:top;text-align:left}
 #srcPop th{font-weight:600;color:var(--ink);white-space:nowrap}
@@ -122,10 +122,10 @@ loaded from the library's IIIF server.</p>
 <h3>Credits</h3><p>Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a>. Version ${D.v}.</p>
 <div class="erc">${D.logos[1]?`<img src="${D.logos[1][0]}" alt="EU / ERC">`:""}<span>${discHtml}</span></div>`;
 $("#aboutBtn").onclick=()=>$("#about").showModal();
+$("#srcField").addEventListener("mouseenter",()=>{ $("#srcPop").style.top=($("#srcField").getBoundingClientRect().bottom+2)+"px"; });
 $("#srcPop").innerHTML=`<table><tr><th></th><th>Text</th><th>Images</th></tr>${W.map(w=>`<tr><th>${esc(w.name)}<br><span style="font-weight:400;color:#667085">${esc(w.desc.split(" · ")[0])}</span></th><td>${w.text||""}</td><td>${w.images||""}</td></tr>`).join("")}</table>
 <p style="margin:6px 0 0">Texts, alignments and data of this page: <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>; images: rights with their holders as above.</p>`;
-$("#foot").innerHTML=`<div class="erc" style="background:#fff">${D.logos[1]?`<img src="${D.logos[1][0]}" alt="EU / ERC">`:""}<span>${discHtml}</span></div>
-<p style="font-size:12px;color:#667085;margin:6px 2px">Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a> · <a href="#" onclick="document.getElementById('about').showModal();return false">About</a> · texts and data <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a></p>`;
+$("#foot").innerHTML=`<p style="font-size:12px;color:#667085;margin:6px 2px">Daniel Stökl and Luigi Bambaci, <a href="https://www.ephe.psl.eu/" target="_blank">EPHE – PSL</a>, <a href="https://archeo.ens.fr/" target="_blank">AOrOc UMR 8546</a>, <a href="https://www.midrash.eu/" target="_blank">MiDRASH</a> · <a href="#" onclick="document.getElementById('about').showModal();return false">About</a> · texts and data <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a></p>`;
 
 /* ---------- controls ---------- */
 $("#wits").innerHTML=W.map((w,k)=>`<label title="${esc(w.desc)}"><input type="checkbox" data-k="${k}" ${ST.show[k]?"checked":""}> ${esc(w.name)}</label>`).join("");

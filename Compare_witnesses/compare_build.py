@@ -5,7 +5,7 @@ Builds one HTML page: for each verse, the words of every witness side by side fr
 parallel words in the same column, as transcription and/or as cut-out from the manuscript image.
 
 Version 1.3 (2026-12-12)
-  1.3  sources of the texts and images of each witness (hover "Sources" in the header); ERC disclaimer at the foot
+  1.3  sources of the texts and images of each witness (hover "Sources" in the header); ERC disclaimer in About
   1.2  web edition: --cb-iiif MANIFEST (Chester Beatty cut-outs requested from the library's IIIF server)
        and --L-web DIR WIDTH (reduced copies of the Leningrad pages written to DIR, linked as --img-L)
   1.1  GAP 0.45 -> 0.55 (two different words in one slot form one "different" column, not a minus and a

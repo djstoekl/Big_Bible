@@ -9,11 +9,15 @@ Daniel Stökl and Luigi Bambaci, EPHE – PSL, AOrOc UMR 8546, [MiDRASH](https:/
 
 ## Licence
 
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](LICENSE)): code, texts, alignments and data
-in this repository. The Samaritan text comes from the Samaritanus project's Text-Fabric dataset
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see [LICENSE](LICENSE)): our code, alignments and data
+in this repository. The text of the Leningrad Codex is the Unicode/XML Leningrad Codex (UXLC), which may be viewed or
+copied without restriction ([Tanach.us licence](https://tanach.us/License.html)). The Samaritan text comes from the Samaritanus project's Text-Fabric dataset
 ([DT-UCPH/sp](https://github.com/DT-UCPH/sp)), itself under CC BY-NC 4.0.
-The manuscript images belong to their holders:
-- Leningrad Codex: photographs by InscriptiFact / West Semitic Research, from the
-  [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images);
+The manuscript images are not covered by this licence; the rights remain with their holders:
+- Leningrad Codex: photographs by Bruce and Kenneth Zuckerman, West Semitic Research, in collaboration with the Ancient
+  Biblical Manuscript Center; courtesy National Library of Russia. West Semitic Research provides its images for study
+  purposes and requires written permission for publication ([West Semitic Research](https://dornsife.usc.edu/wsrp/)).
+  The copy used here comes from the [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images), where
+  the uploader marked it as public domain;
 - Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
   from the library's IIIF server.

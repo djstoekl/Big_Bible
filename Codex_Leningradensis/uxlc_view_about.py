@@ -3,7 +3,8 @@
 uxlc_view_about.py - add the project logos (MiDRASH, ERC/EU, EPHE-PSL, AOrOc) and an "About"
 panel to a viewer made by uxlc_view.py. Writes a NEW file; the input viewer is not touched.
 
-Version 1.4 (2026-12-10)
+Version 1.5 (2026-12-27)
+  1.5  licence section (our work, UXLC text, photographs, software) and a Licence button
   1.4  --logos DIR; default: a "logos" folder next to this script if there is one
   1.3  text of steps 1, 2, 5 revised by DS; credits "Daniel Stökl"
   1.2  project number linked to CORDIS
@@ -130,6 +131,21 @@ viewer shows.</li>
 </ol>
 <p>This viewer: {stats}.</p>
 
+<h3 id="licence">Licence</h3>
+<ul>
+<li><b>Our work</b> (word positions, alignment with the manuscript, viewer and scripts): &copy; Daniel St&ouml;kl and Luigi Bambaci,
+<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC&nbsp;BY-NC&nbsp;4.0</a>: free to share and adapt with attribution, not for commercial purposes.</li>
+<li><b>Biblical text:</b> Unicode/XML Leningrad Codex, UXLC 2.6, Tanach.us Inc. The Hebrew text may be viewed or copied
+without restriction (<a href="https://tanach.us/License.html" target="_blank" rel="noopener">Tanach.us licence</a>); our licence adds no restriction to it.</li>
+<li><b>Photographs:</b> Bruce and Kenneth Zuckerman, West Semitic Research, in collaboration with the Ancient Biblical
+Manuscript Center; courtesy National Library of Russia. <b>Not covered by our licence.</b> West Semitic Research provides its images for study
+purposes and requires its written permission, and that of the collaborating institutions, for publication
+(<a href="https://dornsife.usc.edu/wsrp/" target="_blank" rel="noopener">West Semitic Research</a>). The copy used here comes from the
+<a href="https://archive.org/details/Leningrad_Codex_Color_Images" target="_blank" rel="noopener">Internet Archive</a>, where the uploader marked it as public domain.</li>
+<li><b>Software used:</b> <a href="https://github.com/mittagessen/kraken" target="_blank" rel="noopener">kraken</a> (Apache&nbsp;2.0) and
+<a href="https://gitlab.com/scripta/escriptorium" target="_blank" rel="noopener">eScriptorium</a> (MIT). Neither is part of this page.</li>
+</ul>
+
 <h3>Credits</h3>
 <p>Daniel St&ouml;kl and Luigi Bambaci (<a href="https://www.ephe.psl.eu/" target="_blank" rel="noopener">EPHE&nbsp;&ndash;&nbsp;PSL</a>, <a href="https://archeo.ens.fr/" target="_blank" rel="noopener">AOrOc UMR&nbsp;8546</a>), ERC Synergy project
 <a href="https://www.midrash.eu/" target="_blank" rel="noopener"><b>MiDRASH</b></a> (Migrations of Textual and Scribal Traditions via Large-Scale Computational Analysis of Medieval
@@ -160,9 +176,10 @@ def main():
         ("<title>Manuscript viewer</title>", "<title>Codex Leningradensis \u2013 manuscript viewer</title>"),
         ("</style>", CSS + "</style>"),
         ("<h1>Manuscript viewer</h1>", "<h1>Codex Leningradensis</h1>"),
-        ('<span id="stats"></span>', '<span id="stats"></span>\n  <button id="aboutbtn" title="about this viewer">About</button>' + header_logos),
+        ('<span id="stats"></span>', '<span id="stats"></span>\n  <button id="aboutbtn" title="about this viewer">About</button>\n  <button id="licbtn" title="licences of the text, images and data">Licence</button>' + header_logos),
         ("</main>", "</main>\n" + about_html(logos, stats)),
         ("<script>\nconst D", '<script>\ndocument.getElementById("aboutbtn").onclick = () => document.getElementById("about").showModal();\n'
+                             'document.getElementById("licbtn").onclick = () => { document.getElementById("about").showModal(); document.getElementById("licence").scrollIntoView(); };\n'
                              'if (location.search.includes("about")) document.getElementById("about").showModal();\nconst D'),
     ]
     for old, new in reps:

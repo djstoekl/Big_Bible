@@ -3,7 +3,8 @@
 uxlc_view_about.py - add the project logos (MiDRASH, ERC/EU, EPHE-PSL, AOrOc) and an "About"
 panel to a viewer made by uxlc_view.py. Writes a NEW file; the input viewer is not touched.
 
-Version 1.5 (2026-12-27)
+Version 1.6 (2026-12-27)
+  1.6  Licence button removed; the licence is a section of About
   1.5  licence section (our work, UXLC text, photographs, software) and a Licence button
   1.4  --logos DIR; default: a "logos" folder next to this script if there is one
   1.3  text of steps 1, 2, 5 revised by DS; credits "Daniel Stökl"
@@ -176,10 +177,9 @@ def main():
         ("<title>Manuscript viewer</title>", "<title>Codex Leningradensis \u2013 manuscript viewer</title>"),
         ("</style>", CSS + "</style>"),
         ("<h1>Manuscript viewer</h1>", "<h1>Codex Leningradensis</h1>"),
-        ('<span id="stats"></span>', '<span id="stats"></span>\n  <button id="aboutbtn" title="about this viewer">About</button>\n  <button id="licbtn" title="licences of the text, images and data">Licence</button>' + header_logos),
+        ('<span id="stats"></span>', '<span id="stats"></span>\n  <button id="aboutbtn" title="about this viewer">About</button>' + header_logos),
         ("</main>", "</main>\n" + about_html(logos, stats)),
         ("<script>\nconst D", '<script>\ndocument.getElementById("aboutbtn").onclick = () => document.getElementById("about").showModal();\n'
-                             'document.getElementById("licbtn").onclick = () => { document.getElementById("about").showModal(); document.getElementById("licence").scrollIntoView(); };\n'
                              'if (location.search.includes("about")) document.getElementById("about").showModal();\nconst D'),
     ]
     for old, new in reps:

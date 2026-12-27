@@ -14,3 +14,8 @@ __pycache__/
 !Compare_witnesses/compare_template.html
 !Compare_witnesses/app/index.html
 !Compare_witnesses/app/L_pages/*.jpg
+
+# full Leningrad viewer
+!Codex_Leningradensis/index.html
+!Codex_Leningradensis/data/*.json
+!Codex_Leningradensis/pages/*.jpg

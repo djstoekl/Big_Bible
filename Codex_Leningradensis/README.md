@@ -27,7 +27,10 @@ Masora in Cairo in 1008/1009 CE.
 
 ## Try it
 
-[Sample viewer](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/) (Genesis 1, Exodus 15,
+**[Viewer of the whole codex](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/)**: all 39 books and all 982
+photographed pages, including those without Bible text.
+
+Also: [sample viewer](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/) (Genesis 1, Exodus 15,
 Deuteronomy 32, Psalms 23, Song of Songs 1, Esther 9) and the
 [word-border calibration tool](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/calibration.html).
 See [sample/](sample/).
@@ -42,8 +45,8 @@ See [sample/](sample/).
 - **Layout and handwritten text recognition:** [eScriptorium](https://gitlab.com/scripta/escriptorium) and
   [kraken](https://github.com/mittagessen/kraken).
 
-Neither the texts nor the images, the ALTO exports or the generated viewers are part of this
-repository; only the code is.
+This repository holds the code, the generated viewer (`index.html`, `data/`: text and word positions, one file
+per book) and the page images reduced to 1,600 pixels in width (`pages/`). The ALTO exports are not included.
 
 ## Method
 
@@ -84,6 +87,7 @@ Requirements: Python 3, `pip install numpy pillow rapidfuzz shapely`.
 | `uxlc_words_ink.py` | sets the left and right word borders on the ink of the page image |
 | `uxlc_view.py` | builds the HTML viewer from a words TSV and the page images |
 | `uxlc_view_about.py` | adds the logos, the About panel and the ERC acknowledgement to the viewer |
+| `uxlc_view_web.py` | turns the viewer into the web version: one data file per book, reduced images, page menu |
 | `uxlc_calib.py` | builds a page for correcting word borders by hand on a few pages; the corrections are downloaded as JSON |
 
 Each script documents its options and version history in its header (`python SCRIPT.py -h`).
@@ -97,6 +101,7 @@ python uxlc_layout.py export_escriptorium_alto.zip uxlc/words.tsv -o leningrad
 python uxlc_words_ink.py leningrad_gt_words.tsv export_escriptorium_alto.zip IMAGES_DIR -o leningrad_words_ink.tsv
 python uxlc_view.py leningrad_words_ink.tsv IMAGES_DIR -o leningrad_viewer.html --all-chapters
 python uxlc_view_about.py leningrad_viewer.html -o leningrad_viewer_about.html
+python uxlc_view_web.py leningrad_viewer_about.html IMAGES_DIR SITE_DIR
 ```
 
 ## Licence

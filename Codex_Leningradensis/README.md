@@ -27,8 +27,9 @@ Masora in Cairo in 1008/1009 CE.
 
 ## Try it
 
-**[Viewer of the whole codex](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/)**: all 39 books and all 982
-photographed pages, including those without Bible text.
+**[Viewer of the whole codex](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/)**: the text of all 39 books with
+the position of every word on the 982 pages. Photographs are shown only for Genesis 1–4 at present, pending the
+photographers' permission; on all other pages the viewer draws the outlines of columns, lines and words on an empty page.
 
 Also: [sample viewer](https://djstoekl.github.io/Big_Bible/Codex_Leningradensis/sample/) (Genesis 1, Exodus 15,
 Deuteronomy 32, Psalms 23, Song of Songs 1, Esther 9) and the
@@ -46,7 +47,7 @@ See [sample/](sample/).
   [kraken](https://github.com/mittagessen/kraken).
 
 This repository holds the code, the generated viewer (`index.html`, `data/`: text and word positions, one file
-per book) and the page images reduced to 1,600 pixels in width (`pages/`). The ALTO exports are not included.
+per book) and the photographs of the five pages with Genesis 1–4, reduced to 1,600 pixels in width (`pages/`). The ALTO exports are not included.
 
 ## Method
 
@@ -101,7 +102,7 @@ python uxlc_layout.py export_escriptorium_alto.zip uxlc/words.tsv -o leningrad
 python uxlc_words_ink.py leningrad_gt_words.tsv export_escriptorium_alto.zip IMAGES_DIR -o leningrad_words_ink.tsv
 python uxlc_view.py leningrad_words_ink.tsv IMAGES_DIR -o leningrad_viewer.html --all-chapters
 python uxlc_view_about.py leningrad_viewer.html -o leningrad_viewer_about.html
-python uxlc_view_web.py leningrad_viewer_about.html IMAGES_DIR SITE_DIR
+python uxlc_view_web.py leningrad_viewer_about.html IMAGES_DIR SITE_DIR --photos 2-6   # photographs of these pages only
 ```
 
 ## Licence
@@ -115,7 +116,7 @@ The manuscript images are not covered by this licence; the rights remain with th
   Biblical Manuscript Center; courtesy National Library of Russia. West Semitic Research provides its images for study
   purposes and requires written permission for publication ([West Semitic Research](https://dornsife.usc.edu/wsrp/)).
   The copy used here comes from the [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images), where
-  the uploader marked it as public domain;
+  the uploader marked it as public domain. Pending the photographers' permission, only the five pages with Genesis 1–4 are shown;
 - Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
   from the library's IIIF server.
 

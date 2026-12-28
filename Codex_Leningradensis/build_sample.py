@@ -2,17 +2,21 @@
 
 Reads (never modifies):
   C:/E/0_CURRENT_projects/00_REK/L/xmls/leningrad_viewer_ink4_about.html
-  C:/E/0_CURRENT_projects/00_REK/L/xmls/leningrad_word_calibration_v5_p0704_p0303.html
+  C:/E/0_CURRENT_projects/00_REK/L/xmls/leningrad_word_calibration_v7_p0002_p0003.html
   C:/E/0_CURRENT_projects/00_REK/L/jpgs_small/Codex_Leningrad_pNNNN.jpg
-Writes into the folder of this script:
-  index.html (sample viewer), calibration.html (word-box calibration demo), jpgs_small/*.jpg, README.md
+Only the pages in PHOTOS get a photograph; the others keep text and outlines.
+Writes into sample/ next to this script:
+  index.html (sample viewer), calibration.html (word-box calibration demo), jpgs_small/*.jpg
 """
 import json, os, shutil, sys
 
+from uxlc_view_web import photo_patch
+
 L = os.environ.get("LENINGRAD_DIR", "C:/E/0_CURRENT_projects/00_REK/L")
 SRC_VIEWER = f"{L}/xmls/leningrad_viewer_ink4_about.html"
-SRC_CALIB = f"{L}/xmls/leningrad_word_calibration_v5_p0704_p0303.html"
-OUT = os.path.dirname(os.path.abspath(__file__))
+SRC_CALIB = f"{L}/xmls/leningrad_word_calibration_v7_p0002_p0003.html"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample")
+PHOTOS = {f"Codex_Leningrad_p{n:04d}.jpg" for n in range(2, 7)}   # pages with Genesis 1-4
 SAMPLE = [("Genesis", "1"), ("Exodus", "15"), ("Deuteronomy", "32"),
           ("Psalms", "23"), ("Song of Songs", "1"), ("Esther", "9")]
 
@@ -41,8 +45,8 @@ mb = {D["books"].index(b): n for n, b in enumerate(books)}
 S = {"books": books, "pages": [], "regions": [], "lines": [], "words": []}
 os.makedirs(f"{OUT}/jpgs_small", exist_ok=True)
 for o in keep_p:
-    p = dict(D["pages"][o]); p["src"] = "jpgs_small/" + p["image"]
-    shutil.copy2(f"{L}/jpgs_small/{p['image']}", f"{OUT}/jpgs_small/{p['image']}")
+    p = dict(D["pages"][o]); p["src"] = "jpgs_small/" + p["image"] if p["image"] in PHOTOS else None
+    if p["src"]: shutil.copy2(f"{L}/jpgs_small/{p['image']}", f"{OUT}/jpgs_small/{p['image']}")
     S["pages"].append(p)
 for o in keep_r:
     r = dict(D["regions"][o]); r["p"] = mp[r["p"]]; S["regions"].append(r)
@@ -53,8 +57,13 @@ for o in keep_w:
     w["l"] = ml[w["l"]] if w["l"] >= 0 else -1
     S["words"].append(w)
 
+from PIL import Image
+DIMS = {n: Image.open(f"{L}/jpgs_small/{p['image']}").size for n, p in enumerate(S["pages"])}
 lines[di] = "const D = " + json.dumps(S, ensure_ascii=False, separators=(",", ":")) + ";"
-html = "\n".join(lines)
+html = photo_patch("\n".join(lines))
+old = "const dims = {};"
+assert html.count(old) == 1
+html = html.replace(old, "const dims = " + json.dumps(DIMS) + ";")   # sizes known without the photographs
 html = html.replace("<title>Codex Leningradensis – manuscript viewer</title>",
                     "<title>Codex Leningradensis – manuscript viewer (sample)</title>")
 html = html.replace("<h1>Codex Leningradensis</h1>",
@@ -66,7 +75,7 @@ with open(f"{OUT}/index.html", "w", encoding="utf-8", newline="\n") as fh:
 
 with open(SRC_CALIB, encoding="utf-8") as fh:
     cal = fh.read()
-for p in ("Codex_Leningrad_p0303.jpg", "Codex_Leningrad_p0704.jpg"):
+for p in ("Codex_Leningrad_p0002.jpg", "Codex_Leningrad_p0003.jpg"):
     cal = cal.replace("../jpgs_small/" + p, "jpgs_small/" + p)
     shutil.copy2(f"{L}/jpgs_small/{p}", f"{OUT}/jpgs_small/{p}")
 cal = cal.replace("when done, press <b>Download</b> and tell Claude where the file is.",

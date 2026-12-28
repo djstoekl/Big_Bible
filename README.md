@@ -18,6 +18,6 @@ The manuscript images are not covered by this licence; the rights remain with th
   Biblical Manuscript Center; courtesy National Library of Russia. West Semitic Research provides its images for study
   purposes and requires written permission for publication ([West Semitic Research](https://dornsife.usc.edu/wsrp/)).
   The copy used here comes from the [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images), where
-  the uploader marked it as public domain;
+  the uploader marked it as public domain. Pending the photographers' permission, only the five pages with Genesis 1–4 are shown;
 - Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
   from the library's IIIF server.

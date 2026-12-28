@@ -35,6 +35,7 @@ main{padding:10px 14px 40px}
 .toks{display:flex;gap:4px;direction:rtl}
 .empty{color:#9aa3b5;font-size:16px}
 .crop{background-repeat:no-repeat;border-radius:2px;box-shadow:0 0 0 1px #e4e7ee;cursor:zoom-in;background-color:#f1efe9}
+.crop.nophoto{opacity:.45;cursor:default;box-shadow:none;border:1px dashed #cfc6b3}
 .ref2{font-size:10px;color:#a0522d;direction:ltr}
 .notx .tx{display:none}.noimg .crop,.noimg .imgs{display:none}
 #pop{position:fixed;display:none;z-index:20;background:#fff;border:1px solid #98a2b3;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:4px;pointer-events:none}
@@ -94,6 +95,7 @@ const MARKS=/[֑-ׇֽֿׁׂׅׄ]/g;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const refTxt=r=>{const [b,c,v]=r.split(".");return `${D.books[b]||b} ${c}:${v}`;};
 const imgUrl=(k,pg)=>W[k].iiif?W[k].pages[pg][0]+"/full/1400,/0/default.jpg":W[k].img+W[k].pages[pg][0];
+const hasPhoto=(k,pg)=>!W[k].online||W[k].online.includes(W[k].pages[pg][0]);
 const bigUrl=(k,pg)=>W[k].iiif?W[k].pages[pg][0]+"/full/!2400,2400/0/default.jpg":imgUrl(k,pg);
 
 /* ---------- logos & about ---------- */
@@ -183,7 +185,7 @@ function cropHtml(k,box,h){
 }
 function tokHtml(k,t){
   const txt=ST.cons?t[0].replace(MARKS,""):t[0];
-  return `<span class="tk">${ST.tx?`<div class="tx">${esc(txt)}</div>`:""}${ST.img?(t[1]?cropHtml(k,t[1],ST.h):`<div class="crop" style="width:${ST.h}px;height:${ST.h}px;opacity:.35" title="not located on the page"></div>`):""}${t[2]?`<div class="ref2" title="the witness has these words at ${refTxt(t[2])}">${refTxt(t[2])}</div>`:""}</span>`;
+  return `<span class="tk">${ST.tx?`<div class="tx">${esc(txt)}</div>`:""}${ST.img?(t[1]?(hasPhoto(k,t[1][0])?cropHtml(k,t[1],ST.h):`<div class="crop nophoto" style="width:${Math.round(ST.h*.5)}px;height:${ST.h}px" title="${esc(W[k].name)}: photograph not online (${esc(W[k].pages[t[1][0]][0])})"></div>`):`<div class="crop" style="width:${ST.h}px;height:${ST.h}px;opacity:.35" title="not located on the page"></div>`):""}${t[2]?`<div class="ref2" title="the witness has these words at ${refTxt(t[2])}">${refTxt(t[2])}</div>`:""}</span>`;
 }
 function unitHtml(u){
   const ks=W.map((w,k)=>k).filter(k=>ST.show[k]);
@@ -206,7 +208,7 @@ function render(){
 }
 /* fetch the page images of the neighbouring verses in advance (slow image servers) */
 const PRE=new Set();
-function preload(us){ us.forEach(u=>{ if(!u) return; W.forEach((w,k)=>{ if(!ST.show[k]) return; u.t[k].forEach(t=>{ if(!t[1]) return; const url=imgUrl(k,t[1][0]); if(PRE.has(url)) return; PRE.add(url); const im=new Image(); im.src=url; }); }); }); }
+function preload(us){ us.forEach(u=>{ if(!u) return; W.forEach((w,k)=>{ if(!ST.show[k]) return; u.t[k].forEach(t=>{ if(!t[1]||!hasPhoto(k,t[1][0])) return; const url=imgUrl(k,t[1][0]); if(PRE.has(url)) return; PRE.add(url); const im=new Image(); im.src=url; }); }); }); }
 /* enlarged cut-out in its line context */
 const pop=$("#pop");
 document.addEventListener("mouseover",e=>{

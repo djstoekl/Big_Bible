@@ -17,6 +17,9 @@ Hovering over **Sources** in the header shows where the texts and images of each
 (open a verse directly, e.g. [#Exod.20.17](https://djstoekl.github.io/Big_Bible/Compare_witnesses/app/#Exod.20.17)).
 The Chester Beatty images come from the library's server and can take about 10 s per page to appear.
 
+At present the Leningrad Codex is shown with photographs only for Genesis 1–4, pending the photographers' permission; elsewhere its
+words appear as text.
+
 First version: the **Leningrad Codex** (Masoretic Text) and **MS Chester Beatty 751** (Samaritan Pentateuch),
 Genesis–Deuteronomy.
 
@@ -71,7 +74,7 @@ python compare_build.py --leningrad leningrad_words.tsv --leningrad-images L/jpg
 For the web edition in `app/`:
 - `--cb-iiif viewer.cbl.ie.json` takes the Chester Beatty page images from the library's IIIF server, one
   request per page, 1,400 px wide.
-- `--L-web app/L_pages 1100 --img-L L_pages/` writes reduced copies of the Leningrad pages next to the page.
+- `--L-web app/L_pages 1100 --img-L L_pages/ --L-photos 2-6` writes reduced copies of these Leningrad pages next to the page.
 
 In the page:
 - choose a book, chapter and verse;
@@ -90,7 +93,7 @@ The manuscript images are not covered by this licence; the rights remain with th
   Biblical Manuscript Center; courtesy National Library of Russia. West Semitic Research provides its images for study
   purposes and requires written permission for publication ([West Semitic Research](https://dornsife.usc.edu/wsrp/)).
   The copy used here comes from the [Internet Archive](https://archive.org/details/Leningrad_Codex_Color_Images), where
-  the uploader marked it as public domain;
+  the uploader marked it as public domain. Pending the photographers' permission, only the five pages with Genesis 1–4 are shown;
 - Chester Beatty 751: © Chester Beatty Library, Dublin. Its images are not stored here; the pages load them
   from the library's IIIF server.
 

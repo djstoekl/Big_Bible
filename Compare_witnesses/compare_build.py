@@ -4,7 +4,8 @@ compare_build.py - token-level comparison of biblical manuscripts and traditions
 Builds one HTML page: for each verse, the words of every witness side by side from right to left,
 parallel words in the same column, as transcription and/or as cut-out from the manuscript image.
 
-Version 1.3 (2026-12-12)
+Version 1.4 (2026-12-28)
+  1.4  --L-photos: only these Leningrad pages are published as photographs; words on the others are shown as text
   1.3  sources of the texts and images of each witness (hover "Sources" in the header); ERC disclaimer in About
   1.2  web edition: --cb-iiif MANIFEST (Chester Beatty cut-outs requested from the library's IIIF server)
        and --L-web DIR WIDTH (reduced copies of the Leningrad pages written to DIR, linked as --img-L)
@@ -36,7 +37,7 @@ Usage
   --img-L / --img-CB  where the page browsers finds the page images (prefix + file name), relative to
                       the HTML or a file:/// or https:// URL
 """
-__version__ = "1.3"
+__version__ = "1.4"
 
 import argparse, base64, csv, io, json, re, sys
 from collections import defaultdict
@@ -195,6 +196,7 @@ def main():
     ap.add_argument("--img-CB", default="file:///F:/MiDRASH/experiment_Samaritan/Chester_Beatty/")
     ap.add_argument("--cb-iiif", help="IIIF sequence/manifest JSON of Chester Beatty 751 (canvas n = PDF page n): "
                                       "cut-outs are then requested from the library's image server")
+    ap.add_argument("--L-photos", metavar="FROM-TO", help="Leningrad page numbers published as photographs, e.g. 2-6 (default: all)")
     ap.add_argument("--L-web", nargs=2, metavar=("DIR", "WIDTH"),
                     help="write reduced copies (WIDTH px wide) of the Leningrad pages used to DIR (new files only)")
     here = Path(__file__).resolve().parent
@@ -204,6 +206,10 @@ def main():
     a = ap.parse_args()
     if Path(a.o).exists():
         sys.exit(f"{a.o} exists - choose a new name (earlier outputs are kept)")
+    online = None
+    if a.L_photos:
+        lo, _, hi = a.L_photos.partition("-")
+        online = [f"Codex_Leningrad_p{n:04d}.jpg" for n in range(int(lo), int(hi or lo) + 1)]
     sizes = lambda img: Image.open(a.leningrad_images / img).size
     L, Lp = load_leningrad(a.leningrad, set(a.books), sizes)
     iiif = None
@@ -215,7 +221,7 @@ def main():
         out, width = Path(a.L_web[0]), int(a.L_web[1]); out.mkdir(parents=True, exist_ok=True); n = 0
         for f, w, h in Lp:
             q = out / f
-            if not q.exists():
+            if (online is None or f in online) and not q.exists():
                 im = Image.open(a.leningrad_images / f).convert("RGB")
                 im.resize((width, round(h * width / w)), Image.LANCZOS).save(q, "JPEG", quality=72, optimize=True, progressive=True); n += 1
         print(f"Leningrad web pages: {n} written to {out} ({len(Lp)} used)")
@@ -272,13 +278,14 @@ def main():
     disc = (a.logos / "ERC_disclaimer.txt").read_text(encoding="utf-8").strip() if (a.logos / "ERC_disclaimer.txt").exists() else ""
     D = {"v": __version__, "books": dict(BOOKS),
          "wit": [{"id": "L", "name": "Leningrad Codex", "desc": "St Petersburg, National Library of Russia, Firkovich Evr. I B 19a · Masoretic Text (UXLC)",
-                  "img": a.img_L, "pages": Lp,
+                  "img": a.img_L, "pages": Lp, "online": online,
                   "text": 'Unicode/XML Leningrad Codex (<a href="https://tanach.us/" target="_blank">UXLC</a> 2.6), Christopher V. Kimball, '
                           'derived from the Westminster Leningrad Codex; word positions: our alignment of the eScriptorium/kraken '
                           'transcription with UXLC (<a href="https://github.com/djstoekl/Big_Bible/tree/main/Codex_Leningradensis" target="_blank">Codex_Leningradensis</a>)',
                   "images": 'Colour photographs by InscriptiFact / West Semitic Research (Bruce and Kenneth Zuckerman, with the Ancient '
                             'Biblical Manuscript Center), via the <a href="https://archive.org/details/Leningrad_Codex_Color_Images" '
-                            'target="_blank">Internet Archive</a>; shown here at reduced resolution'},
+                            'target="_blank">Internet Archive</a>; shown here at reduced resolution'
+                            + (' <b>At present only the pages with Genesis 1–4 are shown, pending the photographers’ permission.</b>' if online else '')},
                  {"id": "CB", "name": "Chester Beatty 751", "desc": "Dublin, Chester Beatty Library, Heb 751 · Samaritan Pentateuch (Samaritanus)",
                   "img": "" if iiif else a.img_CB, "iiif": bool(iiif), "pages": Sp,
                   "text": 'Samaritanus project (Martin-Luther-Universität Halle-Wittenberg, dir. Stefan Schorch), consonantal text of '

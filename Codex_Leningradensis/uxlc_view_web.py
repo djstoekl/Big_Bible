@@ -5,11 +5,13 @@ that loads quickly: a small index.html, one data file per book (loaded on demand
 page images. Adds a page menu, so that every page of the codex can be opened, also those without
 Bible text (carpet pages, Masora lists, colophons).
 
-Version 1.0 (2026-12-27)
+Version 1.1 (2026-12-28)
+  1.1  --photos 2-6: only these pages get a photograph; the others keep text and word positions (outlines)
   1.0  first version
 
 Usage
   python uxlc_view_web.py leningrad_viewer_about.html IMAGES_DIR OUT_DIR [--width 1600] [--quality 68]
+         [--photos 2-6]
 
 Writes OUT_DIR/index.html, OUT_DIR/data/NN.json, OUT_DIR/pages/*.jpg. Existing page images are kept
 (not written again); an existing index.html is refused unless --force is given.
@@ -88,6 +90,23 @@ else go(0);
 </script>"""
 
 
+PHOTO_NOTE = "Genesis 1\u20134"
+
+
+def photo_patch(s, note=PHOTO_NOTE):
+    """viewer HTML in which pages without a photograph (src null) show the outlines on an empty page"""
+    s = once(s, '$("#caption").innerHTML = captionHTML +', '$("#caption").innerHTML = captionHTML + (D.pages[page].src ? "" : '
+             f"' <span class=\"k\">· photograph not online (only {note}); outlines show the position on the page</span>') +")
+    s = once(s, 'svg.appendChild(el("image", { href: D.pages[page].src, x: 0, y: 0, width: d[0], height: d[1] }));',
+             'svg.appendChild(D.pages[page].src ? el("image", { href: D.pages[page].src, x: 0, y: 0, width: d[0], height: d[1] })\n'
+             '    : el("rect", { x: 0, y: 0, width: d[0], height: d[1], fill: "#f3ecdc", stroke: "#b9ab8b", "stroke-width": 2, "vector-effect": "non-scaling-stroke" }));')
+    s = once(s, "For this viewer they are shown at reduced resolution.</p>",
+             "For this viewer they are shown at reduced resolution.\n"
+             f"<b>At present only the pages with {note} are shown as photographs</b>, pending the photographers' permission. For all other pages the\n"
+             "viewer gives the text and draws the outlines of regions, lines and words on an empty page.</p>")
+    return s
+
+
 def once(s, old, new):
     if s.count(old) != 1:
         sys.exit(f"anchor not unique/found: {old[:70]!r}")
@@ -99,7 +118,13 @@ def main():
     ap.add_argument("viewer", type=Path); ap.add_argument("images", type=Path); ap.add_argument("out", type=Path)
     ap.add_argument("--width", type=int, default=1600); ap.add_argument("--quality", type=int, default=68)
     ap.add_argument("--force", action="store_true", help="replace an existing index.html and data files")
+    ap.add_argument("--photos", help="page numbers whose photographs are published, e.g. 2-6 (default: all)")
     a = ap.parse_args()
+    online = None
+    if a.photos:
+        lo, _, hi = a.photos.partition("-"); online = range(int(lo), int(hi or lo) + 1)
+    num = lambda f: int(re.search(r"(\d+)$", f.stem).group(1))
+    has = lambda f: online is None or num(f) in online
     if (a.out / "index.html").exists() and not a.force:
         sys.exit(f"{a.out / 'index.html'} exists (use --force)")
     s = a.viewer.read_text(encoding="utf-8")
@@ -114,7 +139,7 @@ def main():
                 sys.exit(f"{f}: EXIF rotation - coordinates would not fit")
             w, h = im.size
             t = a.out / "pages" / f.name
-            if not t.exists():
+            if has(f) and not t.exists():
                 im = im.convert("RGB")
                 if w > a.width:
                     im = im.resize((a.width, round(h * a.width / w)), Image.LANCZOS)
@@ -125,8 +150,8 @@ def main():
 
     new = {f.name: k for k, f in enumerate(files)}
     mp = [new[p["image"]] for p in D["pages"]]          # old page index -> new one
-    pages = [{"n": int(re.search(r"(\d+)$", f.stem).group(1)), "name": f.stem, "image": f.name,
-              "src": "pages/" + f.name, "w": w, "h": h, "at": None} for f, (w, h) in zip(files, sizes)]
+    pages = [{"n": num(f), "name": f.stem, "image": f.name,
+              "src": "pages/" + f.name if has(f) else None, "w": w, "h": h, "at": None} for f, (w, h) in zip(files, sizes)]
     chapters, byp_r, byr_l = [], {}, {}
     for k, r in enumerate(D["regions"]): byp_r.setdefault(r["p"], []).append(k)
     for k, l in enumerate(D["lines"]): byr_l.setdefault(l["r"], []).append(k)
@@ -155,6 +180,8 @@ def main():
              "or a page marker\nto see it on the manuscript image. The page menu opens any of the "
              f"{len(pages)} photographed pages, also those without Bible text.")
     s = once(s, "<h1>Codex Leningradensis</h1>", '<h1>Codex Leningradensis</h1>')
+    if online is not None:
+        s = photo_patch(s)
     k = s.index('const bookSel = $("#book")'); e = s.index("</script>", k) + 9
     s = s[:k] + NAV_JS.lstrip() + s[e:]
     (a.out / "index.html").write_text(s, encoding="utf-8", newline="\n")
